@@ -1,0 +1,4 @@
+interface:
+  display_name: "WebFactory"
+  short_description: "Build client websites from research to QA"
+  default_prompt: "Use $webfactory to produce a verified, conversion-focused client website."

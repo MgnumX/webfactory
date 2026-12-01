@@ -1,0 +1,3 @@
+# Client evidence is private by default. Review and redact before opting in to Git.
+*
+!.gitignore
