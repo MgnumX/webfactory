@@ -60,6 +60,56 @@ class PreflightTests(unittest.TestCase):
         self.assertIn("benchmarking", ids)
         self.assertNotIn("browser_qa", ids)
 
+    def test_upstream_install_ids_are_recognized_without_claiming_runtime(self):
+        fallbacks = fallbacks_for(
+            {"playwright": True, "google-chrome": True, "axe": True, "lighthouse": True},
+            ["design-taste-frontend", "reverse-engineer-anything"],
+        )
+        ids = {item["capability"] for item in fallbacks}
+        self.assertNotIn("implementation", ids)
+        self.assertNotIn("benchmarking", ids)
+
+    def test_project_local_skill_manifests_are_scanned(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            skill = root / ".agents/skills/design-taste-frontend/SKILL.md"
+            skill.parent.mkdir(parents=True)
+            skill.write_text("---\nname: design-taste-frontend\n---\n")
+            with patch("preflight.DEFAULT_SKILL_DIRS", ()), patch(
+                "preflight.Path.cwd", return_value=root
+            ), patch("preflight.probe_tool", return_value={"available": False}):
+                inventory = __import__("preflight").inventory()
+        self.assertIn(
+            "design-taste-frontend", {item["name"] for item in inventory["skills"]}
+        )
+
+    def test_safe_symlinked_skill_manifest_is_discovered_once(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            installed = root / "installed/SKILL.md"
+            installed.parent.mkdir()
+            installed.write_text("---\nname: reverse-engineer-anything\n---\n")
+            skills = root / "skills"
+            (skills / "rea").mkdir(parents=True)
+            (skills / "rea/SKILL.md").symlink_to(installed)
+            found = scan_skill_dirs([skills])
+        self.assertEqual(
+            [skill["name"] for skill in found], ["reverse-engineer-anything"]
+        )
+
+    def test_capability_output_distinguishes_manifest_from_runtime(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            skill = root / "skills/reverse-engineer-anything/SKILL.md"
+            skill.parent.mkdir(parents=True)
+            skill.write_text("---\nname: reverse-engineer-anything\n---\n")
+            with patch("preflight.probe_tool", return_value={"available": False}):
+                inventory = __import__("preflight").inventory([root / "skills"])
+        self.assertEqual(
+            inventory["capabilities"]["rea"]["runtime"], "not checked"
+        )
+        self.assertTrue(inventory["capabilities"]["rea"]["manifest_found"])
+
     def test_text_summary_groups_relevant_copies_only(self):
         skills = [
             {"name": "impeccable", "version": "4.10", "sha256": "a", "path": "/a"},

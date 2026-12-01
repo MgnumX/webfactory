@@ -201,6 +201,106 @@ class QualityGateTests(unittest.TestCase):
                 deployment_target="production",
             )
 
+    def test_required_qa_failure_cannot_be_downgraded_by_editing_blocker_cell(self):
+        root = make_project(self)
+        complete_to_qa(root)
+        report_path = root / ".webfactory/evidence/qa-qa_report.md"
+        report_path.write_text(
+            valid_qa_report().replace(
+                "| CTA y contacto | PASS | date/env | run | evidence.md | Sí |",
+                "| CTA y contacto | FAIL | date/env | run | broken CTA | No |",
+            ),
+            encoding="utf-8",
+        )
+        complete_phase(
+            root, "qa", {"qa_report": ".webfactory/evidence/qa-qa_report.md"}
+        )
+        handoff = write_evidence(root, "deliver", "handoff")
+        approval = write_evidence(
+            root, "deliver", "approval", "Approved by owner for production."
+        )
+        with self.assertRaisesRegex(GateError, "CTA|qa|QA"):
+            complete_phase(
+                root,
+                "deliver",
+                {"handoff": handoff, "approval": approval},
+                deployment_target="production",
+            )
+
+    def test_all_not_run_qa_is_recorded_not_passed(self):
+        root = make_project(self)
+        complete_to_qa(root)
+        report_path = root / ".webfactory/evidence/qa-qa_report.md"
+        report_path.write_text(
+            valid_qa_report().replace(" | PASS |", " | NOT RUN |"),
+            encoding="utf-8",
+        )
+        result = complete_phase(
+            root, "qa", {"qa_report": ".webfactory/evidence/qa-qa_report.md"}
+        )
+        self.assertEqual(result["status"], "RECORDED")
+        self.assertEqual(next_phase(root)["phase"], "qa")
+
+    def test_negative_approval_is_not_accepted_by_positive_keywords(self):
+        root = make_project(self)
+        complete_to_qa(root)
+        handoff = write_evidence(root, "deliver", "handoff")
+        approval = write_evidence(
+            root,
+            "deliver",
+            "approval",
+            "Not approved for production. Decision: DENY.",
+        )
+        with self.assertRaisesRegex(GateError, "approval|authorization|revision"):
+            complete_phase(
+                root,
+                "deliver",
+                {"handoff": handoff, "approval": approval},
+                deployment_target="production",
+            )
+
+    def test_changed_optional_approval_evidence_is_stale(self):
+        root = make_project(self)
+        complete_to_qa(root)
+        handoff = write_evidence(root, "deliver", "handoff")
+        approval = write_evidence(
+            root, "deliver", "approval", "Approved by owner for production."
+        )
+        complete_phase(
+            root,
+            "deliver",
+            {"handoff": handoff, "approval": approval},
+            deployment_target="production",
+        )
+        (root / approval).write_text("Approval withdrawn.", encoding="utf-8")
+        self.assertTrue(any("stale" in error.lower() for error in validate_project(root)))
+
+    def test_arbitrary_nonempty_file_is_not_named_phase_evidence(self):
+        root = make_project(self)
+        evidence = write_evidence(root, "brief", "brief", "random unrelated content")
+        with self.assertRaisesRegex(GateError, "schema|evidence|brief"):
+            complete_phase(root, "brief", {"brief": evidence})
+
+    def test_state_rejects_passed_phase_with_incomplete_prerequisite(self):
+        root = make_project(self)
+        evidence = {
+            "client": write_evidence(root, "research", "client"),
+            "sources": write_evidence(root, "research", "sources"),
+        }
+        state_path = root / ".webfactory/STATE.json"
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        state["phases"]["research"] = {
+            "status": "PASS",
+            "evidence": {
+                kind: {"path": path, "sha256": __import__("hashlib").sha256(
+                    (root / path).read_bytes()
+                ).hexdigest()}
+                for kind, path in evidence.items()
+            },
+        }
+        state_path.write_text(json.dumps(state), encoding="utf-8")
+        self.assertTrue(any("prerequisite" in error.lower() for error in validate_project(root)))
+
     def test_qa_pass_requires_date_method_and_recorded_evidence(self):
         report = valid_qa_report().replace(
             "| Build y dependencias | PASS | date/env | run | evidence.md |",

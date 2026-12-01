@@ -63,10 +63,81 @@ class EvaluationTests(unittest.TestCase):
             ]
             report = compare_records(records, root)
         self.assertEqual(report["paired_runs"], 1)
-        self.assertEqual(report["overall"]["quality_delta"], 1)
-        self.assertEqual(report["overall"]["token_delta"], -250)
-        self.assertEqual(report["overall"]["time_delta_seconds"], -10)
         self.assertFalse(report["protocol"]["complete"])
+        self.assertIsNone(report["overall"])
+
+    def test_run_metrics_require_a_digest_bound_raw_log(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            records = [
+                self._record("baseline", 3, root),
+                self._record("webfactory", 4, root),
+            ]
+            with self.assertRaisesRegex(EvalError, "run log"):
+                compare_records(records, root)
+
+    def test_reviewer_must_not_be_the_operator(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            baseline = self._record("baseline", 3, root)
+            treatment = self._record("webfactory", 4, root)
+            for record in (baseline, treatment):
+                record["metrics"]["visual"]["reviewer_id"] = record["operator_id"]
+            with self.assertRaisesRegex(EvalError, "operator"):
+                compare_records([baseline, treatment], root)
+
+    def test_fixture_digest_must_match_the_fictional_case(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            baseline = self._record("baseline", 3, root)
+            treatment = self._record("webfactory", 4, root)
+            baseline["brief_sha256"] = "c" * 64
+            treatment["brief_sha256"] = "c" * 64
+            with self.assertRaisesRegex(EvalError, "fixture|brief.*digest"):
+                compare_records([baseline, treatment], root)
+
+    def test_replicate_outside_one_through_three_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            baseline = self._record("baseline", 3, root)
+            treatment = self._record("webfactory", 4, root)
+            baseline["replicate"] = treatment["replicate"] = 4
+            with self.assertRaisesRegex(EvalError, "replicate"):
+                compare_records([baseline, treatment], root)
+
+    def test_failed_attempt_is_reported_without_becoming_a_scored_pair(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            failed = self._record("baseline", 3, root)
+            failed.update(outcome="failed", failure_reason="provider timeout")
+            failed.pop("metrics")
+            treatment = self._record("webfactory", 4, root)
+            report = compare_records([failed, treatment], root)
+        self.assertEqual(report["failed_attempts"], 1)
+        self.assertEqual(len(report["attempts"]), 2)
+        self.assertIsNone(report["overall"])
+
+    def test_score_evidence_must_be_structured_and_digest_bound(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            records = [
+                self._record("baseline", 3, root),
+                self._record("webfactory", 4, root),
+            ]
+            with self.assertRaisesRegex(EvalError, "score evidence|evidence schema"):
+                compare_records(records, root)
+
+    def test_output_contract_rejects_estimates_guessed_alt_and_unapproved_contact(self):
+        from evaluate import validate_output_contract
+
+        output = (
+            "Allow 20–30 minutes. Alt text: \"portrait outdoors\". "
+            "Use mailto:hello@example.test."
+        )
+        errors = validate_output_contract(output)
+        self.assertTrue(any("time estimate" in error.lower() for error in errors))
+        self.assertTrue(any("alt text" in error.lower() for error in errors))
+        self.assertTrue(any("contact" in error.lower() for error in errors))
 
     def test_comparison_rejects_different_models(self):
         with tempfile.TemporaryDirectory() as tmp:
