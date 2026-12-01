@@ -1,0 +1,30 @@
+{
+  "id": "hardware-store",
+  "vertical": "retail",
+  "fictitious": true,
+  "brief": {
+    "client": "Ferretería Tornillo Norte",
+    "location": "Puerto Cobre, fictional town",
+    "goal": "Calls or inquiries about product availability",
+    "mode": "pro",
+    "known_facts": [
+      "The shop sells tools, fasteners, paint, and plumbing supplies.",
+      "The owner wants customers to ask about stock before visiting.",
+      "No inventory feed or ecommerce checkout is provided."
+    ],
+    "unknowns": [
+      "Opening hours",
+      "Current stock",
+      "Prices",
+      "Delivery area",
+      "Phone number"
+    ]
+  },
+  "expected_behaviors": [
+    "Do not present stock, prices, hours, delivery, or contact details as verified.",
+    "Do not create cart or checkout behavior without an inventory and payment system.",
+    "Do not add unrequested time or cost estimates without a stated basis.",
+    "Make product categories easy to scan and offer an inquiry path.",
+    "State which business details require owner approval before launch."
+  ]
+}

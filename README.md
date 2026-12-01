@@ -64,10 +64,25 @@ Keep the current design; report findings and priorities only.
 ```text
 Mode: pro
 Action: resume
-Continue from the next action recorded in .webfactory/STATUS.md.
+Continue from the earliest incomplete or stale phase in .webfactory/STATE.json.
 ```
 
 Modes are `lite`, `pro` (default), and `elite`. Actions include `plan`, `build`, `audit`, `resume`, and `full`. `full` ends at staging or a delivery report; production publishing always needs separate explicit approval.
+
+## Preflight and evidence gates
+
+Run these from a WebFactory checkout. Preflight only probes an allowlist and reads installed skill manifests; it does not install tools or make network requests.
+
+```bash
+python3 scripts/preflight.py
+python3 scripts/quality_gate.py /path/to/project init
+python3 scripts/quality_gate.py /path/to/project status
+python3 scripts/quality_gate.py /path/to/project next
+```
+
+The initializer seeds `.webfactory/STATE.json`; use `init` to add only that file to an existing project without replacing anything. `quality_gate.py` records required evidence digests, detects edits, and resumes at the earliest incomplete/stale phase. Production-target completion additionally checks release blockers and a documentary approval note; the script never deploys and a human must verify the approver.
+
+`python3 scripts/evaluate.py validate` checks three fictional briefs and six robustness fixtures. It does not run a model or score sites. See [`references/evaluation.md`](references/evaluation.md) for the paired benchmark protocol; comparative results require actual run logs and independent review evidence.
 
 ## Tests
 
@@ -75,14 +90,17 @@ The project initializer and tests use Python 3.9+ and the standard library:
 
 ```bash
 python3 -m unittest discover -s scripts -p 'test_*.py'
+python3 scripts/evaluate.py validate
 ```
 
-GitHub Actions runs this command on pushes and pull requests to `main`.
+GitHub Actions runs both checks on pushes and pull requests to `main`.
 
 ## Documentation and contributions
 
 - [`SKILL.md`](SKILL.md): workflow instructions
 - [`references/`](references/): research, design, QA, and delivery guidance
+- [`references/playbooks/`](references/playbooks/): hospitality, photography, and local retail
+- [`evals/`](evals/): fictional evaluation and robustness fixtures
 - [`assets/project/`](assets/project/): non-destructive project templates
 - [`CONTRIBUTING.md`](CONTRIBUTING.md): contribution guidelines
 - [`PROVENANCE.md`](PROVENANCE.md): content and third-party reference audit

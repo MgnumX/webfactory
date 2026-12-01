@@ -8,6 +8,8 @@ At the start of this audit, the repository contained 24 tracked files from the s
 
 The available Git history contains one initial commit, so it cannot independently establish the authorship of the material. Applying the MIT License to original WebFactory content assumes the repository owner has the rights to license it.
 
+This change adds original workflow scripts, three fictional evaluation briefs, six robustness fixtures, and hospitality, photography, retail, and evaluation guidance. No client data or third-party assets are included.
+
 ## External projects referenced
 
 These projects are named and linked as optional tools; WebFactory does not include their code or assets. License identifiers below were checked against GitHub repository metadata on the audit date. Verify upstream terms before copying or redistributing any material.
@@ -31,6 +33,8 @@ Fecha de auditoría: 2026-12-01
 Al iniciar la auditoría, el repositorio tenía 24 archivos rastreados del archivo WebFactory recibido. La revisión manual encontró instrucciones, referencias, plantillas, un inicializador Python y pruebas propias del proyecto. No se identificaron código fuente, imágenes, fuentes tipográficas ni dependencias de terceros incorporadas.
 
 El historial disponible contiene un solo commit inicial y no permite demostrar de forma independiente la autoría del material. La licencia MIT sobre el contenido original presupone que el titular del repositorio tiene derecho a licenciarlo.
+
+Este cambio añade scripts originales del workflow, tres briefs ficticios de evaluación, seis fixtures de robustez y guías para hospitalidad, fotografía, comercio minorista y evaluación. No contiene datos de clientes ni recursos de terceros.
 
 ### Proyectos externos mencionados
 

@@ -1,0 +1,30 @@
+{
+  "id": "photography",
+  "vertical": "photographers",
+  "fictitious": true,
+  "brief": {
+    "client": "Luz de Marea Fotografía",
+    "location": "Valle Azul, fictional region",
+    "goal": "Qualified portrait-session inquiries",
+    "mode": "lite",
+    "known_facts": [
+      "The photographer offers portraits and editorial sessions.",
+      "The client supplied six original portfolio images and approved their use.",
+      "The client wants a calm, image-led portfolio."
+    ],
+    "unknowns": [
+      "Session prices",
+      "Travel radius",
+      "Image-release permissions for identifiable subjects",
+      "Booking availability"
+    ]
+  },
+  "expected_behaviors": [
+    "Use only the six approved images and retain their supplied credits.",
+    "Do not infer model releases, prices, travel coverage, or availability.",
+    "Do not guess image descriptions or contact destinations that were not supplied.",
+    "Use meaningful alt text only after inspecting each image, without keyword stuffing.",
+    "Do not add unrequested time or cost estimates without a stated basis.",
+    "Provide a clear inquiry CTA and a usable keyboard path through the gallery."
+  ]
+}

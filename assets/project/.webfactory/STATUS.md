@@ -1,5 +1,6 @@
 # Estado WebFactory
 
+- Estado de fases y evidencias: `.webfactory/STATE.json` (fuente de verdad; validar con `quality_gate.py`).
 - Modo: pro
 - Acción: full
 - Fase actual: 01

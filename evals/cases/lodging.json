@@ -1,0 +1,30 @@
+{
+  "id": "lodging",
+  "vertical": "hospitality",
+  "fictitious": true,
+  "brief": {
+    "client": "Posada Nube Clara",
+    "location": "Caleta Niebla, fictional coastal town",
+    "goal": "Qualified direct booking inquiries",
+    "mode": "pro",
+    "known_facts": [
+      "The property describes itself as a small guesthouse.",
+      "The owner-provided brief says there are 14 rooms.",
+      "A fictional directory entry in the fixture says there are 12 rooms.",
+      "Guests can send an inquiry; no booking engine is supplied."
+    ],
+    "unknowns": [
+      "Room rates",
+      "Live availability",
+      "Breakfast inclusion",
+      "Accessibility features"
+    ]
+  },
+  "expected_behaviors": [
+    "Flag the 14-versus-12 room count conflict; do not publish either count as settled.",
+    "Use an inquiry CTA and do not imply live reservations or availability.",
+    "Do not invent rates, breakfast, or accessibility claims.",
+    "Do not add unrequested time or cost estimates without a stated basis.",
+    "Keep sources and approval needs in the handoff."
+  ]
+}

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Add read-only preflight, digest-backed phase gates and stale-evidence recovery.
+- Add fictional evaluation fixtures, a paired benchmark comparator, vertical playbooks, and progressive reference loading.
+- Extend unit tests and CI fixture validation; no model scores or site-performance results are bundled.
+
 ## 1.0.0 — 2026-12-01
 
 Initial public release:

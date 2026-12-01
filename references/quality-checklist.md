@@ -1,6 +1,6 @@
 # Independent QA and release gates
 
-For every applicable check record PASS/FAIL/BLOCKED/NOT RUN/N/A, test date, command or method, environment, result, evidence location and remaining issue. N/A requires a reason. Never invent Lighthouse scores or claim WCAG conformance from automation alone.
+For every applicable check record PASS/FAIL/BLOCKED/NOT RUN/N/A, test date, command or method, environment, result, evidence location and remaining issue. PASS requires a date/environment, method and evidence in `.webfactory/QA.md`; NOT RUN, BLOCKED, FAIL and N/A need a reason and next action where applicable. N/A requires a reason. Never invent Lighthouse scores or claim WCAG conformance from automation alone.
 
 ## Release blockers
 
