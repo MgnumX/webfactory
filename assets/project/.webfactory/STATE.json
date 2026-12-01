@@ -1,0 +1,14 @@
+{
+  "schema_version": 2,
+  "phases": {
+    "brief": { "status": "NOT RUN", "evidence": {} },
+    "research": { "status": "NOT RUN", "evidence": {} },
+    "benchmark": { "status": "NOT RUN", "evidence": {} },
+    "strategy": { "status": "NOT RUN", "evidence": {} },
+    "design": { "status": "NOT RUN", "evidence": {} },
+    "build": { "status": "NOT RUN", "evidence": {} },
+    "refine": { "status": "NOT RUN", "evidence": {} },
+    "qa": { "status": "NOT RUN", "evidence": {} },
+    "deliver": { "status": "NOT RUN", "evidence": {} }
+  }
+}

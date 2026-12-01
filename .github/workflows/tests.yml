@@ -24,3 +24,5 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Run unit tests
         run: python -m unittest discover -s scripts -p 'test_*.py'
+      - name: Validate fictional evaluation fixtures
+        run: python scripts/evaluate.py validate

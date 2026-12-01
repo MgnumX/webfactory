@@ -9,10 +9,11 @@ class SeedTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d) / "project"
             created, skipped = seed(root)
-            self.assertEqual(len(created), 11)
+            self.assertEqual(len(created), 12)
             self.assertFalse(skipped)
             self.assertTrue((root / ".webfactory/BRIEF.md").is_file())
             self.assertTrue((root / ".webfactory/.gitignore").is_file())
+            self.assertTrue((root / ".webfactory/STATE.json").is_file())
             self.assertTrue((root / "PRODUCT.md").is_file())
             again, preserved = seed(root)
             self.assertFalse(again)

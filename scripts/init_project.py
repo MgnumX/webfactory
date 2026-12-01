@@ -47,7 +47,7 @@ def main() -> None:
         print(f"  NEW  {name}")
     for name in skipped:
         print(f"  KEEP {name}")
-    print("Next: complete .webfactory/BRIEF.md and update STATUS.md.")
+    print("Next: complete .webfactory/BRIEF.md; track phase evidence in .webfactory/STATE.json.")
 
 
 if __name__ == "__main__":
