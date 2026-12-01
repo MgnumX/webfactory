@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 — 2026-12-01
 
 - Add read-only preflight, digest-backed phase gates and stale-evidence recovery.
 - Add fictional evaluation fixtures, a paired benchmark comparator, vertical playbooks, and progressive reference loading.

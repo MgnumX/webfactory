@@ -6,7 +6,7 @@ A reusable Agent Skill for building business websites through a documented workf
 
 ## Project status
 
-v1.0.0 is the initial public release.
+v1.1.0 hardens evidence-backed QA and evaluation gates. Its paired site benchmark is still pending (0/9 pairs); no comparative superiority is claimed.
 
 ## License
 

@@ -6,7 +6,7 @@ Una Agent Skill reutilizable para crear sitios web de negocios mediante un flujo
 
 ## Estado del proyecto
 
-v1.0.0 es la primera versión pública.
+v1.1.0 refuerza los gates de QA y evaluación basados en evidencias. El benchmark comparativo de sitios sigue pendiente (0/9 pares); no se afirma superioridad comparativa.
 
 ## Licencia
 
