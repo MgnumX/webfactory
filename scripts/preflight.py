@@ -29,6 +29,11 @@ DEFAULT_SKILL_DIRS = (
     "~/.claude/skills",
     "~/.cursor/skills",
 )
+PROJECT_SKILL_DIRS = (".agents/skills", ".opencode/skills", ".claude/skills", ".cursor/skills")
+SKILL_ALIASES = {
+    "rea": {"rea", "reverse-engineer-anything"},
+    "taste": {"taste", "design-taste-frontend"},
+}
 
 
 def parse_skill_metadata(content):
@@ -54,18 +59,23 @@ def scan_skill_dirs(roots):
         directory = Path(root).expanduser()
         if not directory.is_dir():
             continue
+        directory = directory.resolve()
         manifests = []
         if (directory / "SKILL.md").is_file():
             manifests.append(directory / "SKILL.md")
         manifests.extend(directory.glob("*/SKILL.md"))
         for manifest in sorted(set(manifests)):
-            identity = str(manifest.absolute())
-            if identity in seen or manifest.is_symlink() or not manifest.is_file():
+            try:
+                resolved = manifest.resolve(strict=True)
+            except (OSError, RuntimeError):
+                continue
+            identity = str(resolved)
+            if identity in seen or not resolved.is_file():
                 continue
             seen.add(identity)
             try:
-                content = manifest.read_text(encoding="utf-8")
-                fingerprint = hashlib.sha256(manifest.read_bytes()).hexdigest()
+                content = resolved.read_text(encoding="utf-8")
+                fingerprint = hashlib.sha256(resolved.read_bytes()).hexdigest()
             except (OSError, UnicodeError):
                 continue
             metadata = parse_skill_metadata(content)
@@ -143,7 +153,7 @@ def fallbacks_for(tools, skills):
             "Lighthouse is unavailable.",
             "Record lab performance as NOT RUN; inspect assets and browser behavior without inventing scores.",
         )
-    if "rea" not in names:
+    if not names.intersection(SKILL_ALIASES["rea"]):
         add(
             "benchmarking",
             "REA is unavailable.",
@@ -155,7 +165,7 @@ def fallbacks_for(tools, skills):
             "UI/UX Pro Max is unavailable.",
             "Write the canonical design system from the brief, references, and project constraints.",
         )
-    if "taste" not in names:
+    if not names.intersection(SKILL_ALIASES["taste"]):
         add(
             "implementation",
             "Taste is unavailable.",
@@ -171,19 +181,41 @@ def fallbacks_for(tools, skills):
 
 
 def inventory(skill_dirs=None):
-    directories = skill_dirs or [Path(path).expanduser() for path in DEFAULT_SKILL_DIRS]
+    project_root = Path.cwd()
+    directories = list(skill_dirs or [Path(path).expanduser() for path in DEFAULT_SKILL_DIRS])
+    directories.extend(project_root / path for path in PROJECT_SKILL_DIRS)
     tools = {name: probe_tool(name) for name in TOOLS}
     skills = scan_skill_dirs(directories)
+    skill_names = {item["name"].casefold().replace("_", "-") for item in skills}
     return {
         "read_only": True,
         "tools": tools,
         "skills": skills,
+        "capabilities": {
+            "rea": {
+                "manifest_found": bool(skill_names.intersection(SKILL_ALIASES["rea"])),
+                "runtime": "not checked",
+            },
+            "taste": {
+                "manifest_found": bool(skill_names.intersection(SKILL_ALIASES["taste"])),
+                "runtime": "not checked",
+            },
+        },
         "fallbacks": fallbacks_for(tools, [item["name"] for item in skills]),
     }
 
 
 def relevant_skill_summary(skills):
-    relevant = {"rea", "ui-ux-pro-max", "uiux-pro-max", "taste", "impeccable", "webfactory"}
+    relevant = {
+        "rea",
+        "reverse-engineer-anything",
+        "ui-ux-pro-max",
+        "uiux-pro-max",
+        "taste",
+        "design-taste-frontend",
+        "impeccable",
+        "webfactory",
+    }
     grouped = {}
     for skill in skills:
         name = skill["name"]
@@ -233,6 +265,14 @@ def main(argv=None):
                 skill["version"],
                 skill["manifests"],
                 len(skill["fingerprints"]),
+            )
+        )
+    for capability, status in result["capabilities"].items():
+        print(
+            "Capability {}: manifest {}; runtime {}".format(
+                capability.upper(),
+                "found" if status["manifest_found"] else "not found",
+                status["runtime"],
             )
         )
     for fallback in result["fallbacks"]:

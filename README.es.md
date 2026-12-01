@@ -71,7 +71,7 @@ Los modos son `lite`, `pro` (predeterminado) y `elite`. Las acciones incluyen `p
 
 ## Preflight y gates de evidencia
 
-Ejecuta estos comandos desde una copia de WebFactory. El preflight solo consulta herramientas permitidas y lee manifiestos de skills; no instala herramientas ni realiza peticiones de red.
+Ejecuta estos comandos desde una copia de WebFactory. Preflight consulta herramientas permitidas y manifiestos de skills del usuario/proyecto, incluidos los IDs upstream `design-taste-frontend` y `reverse-engineer-anything` cuando existen. Encontrar un manifiesto no implica que MCP/runtime esté conectado; esa capacidad figura como no comprobada. No instala herramientas ni realiza peticiones de red.
 
 ```bash
 python3 scripts/preflight.py
@@ -80,9 +80,19 @@ python3 scripts/quality_gate.py /ruta/al/proyecto status
 python3 scripts/quality_gate.py /ruta/al/proyecto next
 ```
 
-El inicializador crea `.webfactory/STATE.json`; usa `init` para añadir solo ese archivo a un proyecto existente, sin reemplazar otros. `quality_gate.py` registra los hashes de las evidencias requeridas, detecta cambios y retoma desde la primera fase incompleta/caducada. Completar con destino producción también exige que pasen los bloqueos de QA y una nota documental de aprobación; el script nunca despliega y una persona debe verificar quién aprobó.
+El inicializador crea `.webfactory/STATE.json` schema v2; usa `init` para añadir solo ese archivo a un proyecto existente, sin reemplazar otros. Las evidencias de fase son JSON tipado con un ID estable (QA usa una tabla con IDs fijos). Build registra un manifiesto SHA-256 de los artefactos; build, QA y handoff quedan ligados a esa revisión. QA permanece como `RECORDED` hasta que todos los IDs obligatorios estén en `PASS`.
 
-`python3 scripts/evaluate.py validate` valida tres briefs ficticios y seis casos de robustez. No ejecuta un modelo ni puntúa sitios. Consulta [`references/evaluation.md`](references/evaluation.md) para el protocolo comparativo pareado; los resultados requieren registros reales de ejecución y revisión independiente.
+Producción exige una aprobación estructurada para la revisión actual. Una persona debe verificarla fuera del script antes de registrarla; el script no autentica la identidad del aprobador ni despliega. Los hashes y esquemas detectan cambios y registros mal formados, no afirmaciones falsas ni manifiestos incompletos.
+
+Comprueba el texto generado de un plan antes de aceptarlo como entrega:
+
+```bash
+python3 scripts/evaluate.py contract /ruta/privada/plan.md
+```
+
+Las opciones `--schedule-requested`, `--inspected-asset ID` y `--approved-destination VALOR` son declaraciones del llamador, no hechos verificados. El verificador detecta patrones léxicos concretos; no sustituye una revisión semántica o factual.
+
+`python3 scripts/evaluate.py validate` valida tres briefs ficticios y seis casos de robustez. No ejecuta un modelo ni puntúa sitios. El comparador exige logs reales con hash y evidencia de puntuación estructurada; solo calcula deltas al completar las 18 ejecuciones previstas sin intentos fallidos. Independencia y cegamiento del revisor son declaraciones, no autenticaciones. Consulta [`references/evaluation.md`](references/evaluation.md) para el protocolo y sus límites.
 
 ## Pruebas
 

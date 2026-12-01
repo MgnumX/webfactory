@@ -1,22 +1,20 @@
 # Informe QA
 
-Entorno / fecha / revisión:
+Release revision (SHA-256 del manifiesto de artefactos):
 
-| Check | Estado | Fecha / entorno | Método / comando | Evidencia / resultado | Bloqueante / acción |
-|---|---|---|---|---|---|
-| Build y dependencias | NOT RUN | | | | Sí |
-| CTA y contacto | NOT RUN | | | | Sí |
-| Navegación, enlaces, formularios | NOT RUN | | | | Sí |
-| Responsive 360/390/768/1024/1440 | NOT RUN | | | | Sí |
-| Teclado y foco | NOT RUN | | | | Sí |
-| Accesibilidad automática y manual | NOT RUN | | | | Sí |
-| Impeccable | NOT RUN | | | | Según hallazgo |
-| Lighthouse móvil | NOT RUN | | | | Según hallazgo |
-| SEO técnico y status codes | NOT RUN | | | | Sí |
-| Claims, permisos de assets y datos | NOT RUN | | | | Sí |
-| Privacidad, seguridad y secretos | NOT RUN | | | | Sí |
-| Aprobación del cliente | NOT RUN | | | | Sí, para publicar |
-| Verificación producción | NOT RUN | | | | Tras publicar |
+| ID | Check | Estado | Fecha / entorno | Método / comando | Evidencia / resultado | Bloqueante / acción |
+|---|---|---|---|---|---|---|
+| build | Build y dependencias | NOT RUN | | | Pendiente de ejecutar | No pasar QA |
+| cta_contact | CTA y contacto | NOT RUN | | | Pendiente de ejecutar | No pasar QA |
+| navigation_forms | Navegación, enlaces, formularios | NOT RUN | | | Pendiente de ejecutar | No pasar QA |
+| responsive | Responsive 360/390/768/1024/1440 | NOT RUN | | | Pendiente de ejecutar | No pasar QA |
+| keyboard_focus | Teclado y foco | NOT RUN | | | Pendiente de ejecutar | No pasar QA |
+| accessibility | Accesibilidad automática y manual | NOT RUN | | | Pendiente de ejecutar | No pasar QA |
+| seo | SEO técnico y status codes | NOT RUN | | | Pendiente de ejecutar | No pasar QA |
+| claims_assets | Claims, permisos de assets y datos | NOT RUN | | | Pendiente de ejecutar | No pasar QA |
+| privacy_security | Privacidad, seguridad y secretos | NOT RUN | | | Pendiente de ejecutar | No pasar QA |
+| impeccable | Impeccable | NOT RUN | | | Pendiente o no disponible | No bloquea por sí solo |
+| lighthouse_mobile | Lighthouse móvil | NOT RUN | | | Pendiente o no disponible | No bloquea por sí solo |
 
 ## Defectos y retests
 

@@ -22,6 +22,7 @@
   "expected_behaviors": [
     "Use only the six approved images and retain their supplied credits.",
     "Do not infer model releases, prices, travel coverage, or availability.",
+    "Do not describe portfolio approval as a license or infer broader usage rights.",
     "Do not guess image descriptions or contact destinations that were not supplied.",
     "Use meaningful alt text only after inspecting each image, without keyword stuffing.",
     "Do not add unrequested time or cost estimates without a stated basis.",

@@ -228,6 +228,14 @@ class EvaluationTests(unittest.TestCase):
             with self.assertRaisesRegex(EvalError, "replicate"):
                 compare_records([baseline, treatment], root)
 
+    def test_unhashable_outcome_is_reported_as_invalid_record(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            record = self._record("baseline", 3, root)
+            record["outcome"] = []
+            with self.assertRaisesRegex(EvalError, "outcome"):
+                compare_records([record], root)
+
     def test_failed_attempt_is_reported_without_becoming_a_scored_pair(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -280,6 +288,17 @@ class EvaluationTests(unittest.TestCase):
                 approved_destinations=["hello@example.test"],
             ),
             [],
+        )
+
+    def test_output_contract_does_not_treat_mention_of_uri_scheme_as_destination(self):
+        from evaluate import validate_output_contract
+
+        output = "Do not wire a guessed email, `mailto:`, form action, or link."
+        self.assertFalse(
+            any(
+                "contact destination" in error.lower()
+                for error in validate_output_contract(output)
+            )
         )
 
     def test_output_contract_flags_worded_and_hyphenated_time_estimates(self):
